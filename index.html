@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Portfolio | Your Name</title>
+<meta name="description" content="Products and apps I've built with AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f1e8;
+    --ink: #1d1b18;
+    --muted: #6b655a;
+    --line: #d9d2c3;
+    --card: #fffdf7;
+    --accent: #e4572e;
+    --accent-ink: #ffffff;
+    --live: #2f7d5b;
+    --beta: #c98a12;
+    --wip: #6b655a;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Top bar */
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .brand { font-family: "Fraunces", serif; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+  nav a {
+    margin-left: 22px; text-decoration: none; color: var(--muted); font-size: .92rem;
+  }
+  nav a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { padding: 88px 0 72px; }
+  .eyebrow {
+    font-family: "JetBrains Mono", monospace; font-size: .8rem;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--accent);
+  }
+  .hero h1 {
+    font-family: "Fraunces", serif; font-weight: 700;
+    font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.05;
+    margin: 14px 0 20px; max-width: 16ch; letter-spacing: -.02em;
+  }
+  .hero p.lede { font-size: 1.15rem; color: var(--muted); max-width: 56ch; margin: 0 0 32px; }
+  .btn {
+    display: inline-block; padding: 12px 20px; border-radius: 999px;
+    font-weight: 600; text-decoration: none; font-size: .95rem;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-ghost { border: 1px solid var(--ink); margin-left: 10px; }
+  .btn-ghost:hover { background: var(--ink); color: var(--paper); }
+  .stats {
+    display: flex; gap: 40px; flex-wrap: wrap; margin-top: 56px;
+    padding-top: 28px; border-top: 1px solid var(--line);
+  }
+  .stats div strong {
+    display: block; font-family: "Fraunces", serif; font-size: 2rem;
+  }
+  .stats div span { color: var(--muted); font-size: .9rem; }
+
+  /* Sections */
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 36px; }
+  .section-head h2 {
+    font-family: "Fraunces", serif; font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+    margin: 8px 0 0; letter-spacing: -.01em;
+  }
+  .section-head p { margin: 0; color: var(--muted); max-width: 40ch; }
+
+  /* Filter chips */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .chip {
+    font: inherit; font-size: .88rem; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* Product cards */
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px; display: flex; flex-direction: column; gap: 14px;
+    transition: transform .2s ease, box-shadow .2s ease;
+    position: relative;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px -18px rgba(29,27,24,.35); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card h3 { font-family: "Fraunces", serif; font-size: 1.35rem; margin: 0; }
+  .status {
+    font-family: "JetBrains Mono", monospace; font-size: .72rem; text-transform: uppercase;
+    letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; color: #fff; white-space: nowrap;
+  }
+  .status.live { background: var(--live); }
+  .status.beta { background: var(--beta); }
+  .status.wip { background: var(--wip); }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .tags span {
+    font-size: .78rem; background: var(--paper); border: 1px solid var(--line);
+    padding: 3px 10px; border-radius: 6px;
+  }
+  .card a.card-link {
+    font-weight: 600; font-size: .92rem; text-decoration: none; color: var(--accent);
+  }
+  .card a.card-link:hover { text-decoration: underline; }
+
+  /* Apps list */
+  .apps { display: grid; gap: 0; border-top: 1px solid var(--ink); }
+  .app {
+    display: grid; grid-template-columns: 56px 1fr auto; gap: 20px; align-items: center;
+    padding: 22px 0; border-bottom: 1px solid var(--line);
+  }
+  .app .num { font-family: "JetBrains Mono", monospace; color: var(--muted); font-size: .9rem; }
+  .app h3 { margin: 0 0 4px; font-family: "Fraunces", serif; font-size: 1.3rem; }
+  .app p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .app .go {
+    text-decoration: none; font-weight: 600; font-size: .92rem;
+    border: 1px solid var(--ink); padding: 8px 16px; border-radius: 999px; white-space: nowrap;
+  }
+  .app .go:hover { background: var(--ink); color: var(--paper); }
+
+  /* Stack */
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stack span {
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 16px; font-size: .92rem;
+  }
+
+  /* Contact */
+  .contact {
+    background: var(--ink); color: var(--paper); border-radius: 22px;
+    padding: 56px 40px; text-align: left;
+  }
+  .contact h2 { font-family: "Fraunces", serif; font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 0 0 12px; }
+  .contact p { color: #c9c2b3; max-width: 52ch; margin: 0 0 28px; }
+  .contact .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .contact .btn-ghost { border-color: var(--paper); color: var(--paper); }
+  .contact .btn-ghost:hover { background: var(--paper); color: var(--ink); }
+
+  footer { padding: 36px 0 48px; color: var(--muted); font-size: .88rem; }
+
+  .card[hidden] { display: none; }
+
+  @media (max-width: 640px) {
+    nav a:not(:last-child) { display: none; }
+    .hero { padding: 56px 0 48px; }
+    .app { grid-template-columns: 1fr; gap: 10px; }
+    .app .num { display: none; }
+    .contact { padding: 36px 24px; }
+    .btn-ghost { margin: 10px 0 0 0; display: inline-block; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">Your Name</a>
+    <nav aria-label="Main">
+      <a href="#products">Products</a>
+      <a href="#apps">Apps</a>
+      <a href="#stack">Stack</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="wrap hero">
+    <p class="eyebrow">AI products &amp; apps, built by one person</p>
+    <h1>I turn AI ideas into tools people actually use.</h1>
+    <p class="lede">A selection of products and apps I've designed and shipped with AI. Each one started as a problem, and each one is live or being tested with real users.</p>
+    <a class="btn btn-primary" href="#products">See the work</a>
+    <a class="btn btn-ghost" href="#contact">Get in touch</a>
+
+    <div class="stats" aria-label="Summary">
+      <div><strong>6</strong><span>Products shipped</span></div>
+      <div><strong>12</strong><span>Apps and tools built</span></div>
+      <div><strong>3</strong><span>Industries served</span></div>
+    </div>
+  </div>
+
+  <section id="products">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Products</p>
+          <h2>Things I've built</h2>
+        </div>
+        <p>Filter by status to see what's live now and what's still in testing.</p>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filter products by status">
+        <button class="chip" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" data-filter="live" aria-pressed="false">Live</button>
+        <button class="chip" data-filter="beta" aria-pressed="false">Beta</button>
+        <button class="chip" data-filter="wip" aria-pressed="false">In progress</button>
+      </div>
+
+      <div class="grid" id="product-grid">
+        <!-- Replace the sample content in each card with your own -->
+        <article class="card" data-status="live">
+          <div class="card-top"><h3>Sample Product One</h3><span class="status live">Live</span></div>
+          <p>Describe what it does in one or two sentences, and who it's for.</p>
+          <div class="tags"><span>ChatGPT API</span><span>Next.js</span><span>Stripe</span></div>
+          <a class="card-link" href="#" aria-label="View Sample Product One">View project &rarr;</a>
+        </article>
+
+        <article class="card" data-status="beta">
+          <div class="card-top"><h3>Sample Product Two</h3><span class="status beta">Beta</span></div>
+          <p>Name the problem it solves and the result a user gets from it.</p>
+          <div class="tags"><span>Claude</span><span>Python</span><span>Zapier</span></div>
+          <a class="card-link" href="#" aria-label="View Sample Product Two">View project &rarr;</a>
+        </article>
+
+        <article class="card" data-status="wip">
+          <div class="card-top"><h3>Sample Product Three</h3><span class="status wip">In progress</span></div>
+          <p>A short note on what you're building next and when it's expected.</p>
+          <div class="tags"><span>Cursor</span><span>Supabase</span></div>
+          <a class="card-link" href="#" aria-label="View Sample Product Three">Follow progress &rarr;</a>
+        </article>
+
+        <article class="card" data-status="live">
+          <div class="card-top"><h3>Sample Product Four</h3><span class="status live">Live</span></div>
+          <p>Add one measurable result if you have one, such as hours saved or users reached.</p>
+          <div class="tags"><span>OpenAI</span><span>Airtable</span></div>
+          <a class="card-link" href="#" aria-label="View Sample Product Four">View project &rarr;</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="apps">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Apps &amp; tools</p>
+          <h2>Smaller builds</h2>
+        </div>
+        <p>Browser tools, automations, and internal helpers I've made for myself and clients.</p>
+      </div>
+
+      <div class="apps">
+        <div class="app">
+          <span class="num">01</span>
+          <div><h3>Sample App One</h3><p>A one-line summary of what it automates or simplifies.</p></div>
+          <a class="go" href="#" aria-label="Open Sample App One">Open</a>
+        </div>
+        <div class="app">
+          <span class="num">02</span>
+          <div><h3>Sample App Two</h3><p>Who uses it and what they stop doing manually.</p></div>
+          <a class="go" href="#" aria-label="Open Sample App Two">Open</a>
+        </div>
+        <div class="app">
+          <span class="num">03</span>
+          <div><h3>Sample App Three</h3><p>The tool or dataset it connects to, in plain language.</p></div>
+          <a class="go" href="#" aria-label="Open Sample App Three">Open</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Toolkit</p>
+          <h2>What I build with</h2>
+        </div>
+        <p>The AI models, frameworks, and services behind the work above.</p>
+      </div>
+      <div class="stack">
+        <span>ChatGPT</span><span>Claude</span><span>Cursor</span><span>Next.js</span>
+        <span>Python</span><span>Supabase</span><span>Airtable</span><span>Zapier</span><span>Stripe</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <h2>Have an idea you want to build?</h2>
+        <p>I'm open to collaborations, freelance projects, and conversations about what AI can do for your team.</p>
+        <a class="btn btn-primary" href="mailto:you@example.com">Email me</a>
+        <a class="btn btn-ghost" href="#" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">&copy; <span id="year"></span> Your Name. Built with AI, hosted for free.</div>
+</footer>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  const chips = document.querySelectorAll(".chip");
+  const cards = document.querySelectorAll("#product-grid .card");
+  chips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      const f = chip.dataset.filter;
+      chips.forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+      cards.forEach(card => {
+        card.hidden = !(f === "all" || card.dataset.status === f);
+      });
+    });
+  });
+</script>
+</body>
+</html>
