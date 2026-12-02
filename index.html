@@ -129,21 +129,6 @@
   }
   .card a.card-link:hover { text-decoration: underline; }
 
-  /* Apps list */
-  .apps { display: grid; gap: 0; border-top: 1px solid var(--ink); }
-  .app {
-    display: grid; grid-template-columns: 56px 1fr auto; gap: 20px; align-items: center;
-    padding: 22px 0; border-bottom: 1px solid var(--line);
-  }
-  .app .num { font-family: "JetBrains Mono", monospace; color: var(--muted); font-size: .9rem; }
-  .app h3 { margin: 0 0 4px; font-family: "Fraunces", serif; font-size: 1.3rem; }
-  .app p { margin: 0; color: var(--muted); font-size: .95rem; }
-  .app .go {
-    text-decoration: none; font-weight: 600; font-size: .92rem;
-    border: 1px solid var(--ink); padding: 8px 16px; border-radius: 999px; white-space: nowrap;
-  }
-  .app .go:hover { background: var(--ink); color: var(--paper); }
-
   /* Stack */
   .stack { display: flex; flex-wrap: wrap; gap: 10px; }
   .stack span {
@@ -187,7 +172,6 @@
     <a class="brand" href="#top">Savannah Williams-Radecic</a>
     <nav aria-label="Main">
       <a href="#products">Products</a>
-      <a href="#apps">Apps</a>
       <a href="#stack">Stack</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -205,7 +189,6 @@
 
     <div class="stats" aria-label="Summary">
       <div><strong>6</strong><span>Products shipped</span></div>
-      <div><strong>12</strong><span>Apps and tools built</span></div>
       <div><strong>3</strong><span>Industries served</span></div>
     </div>
   </div>
@@ -260,36 +243,6 @@
     </div>
   </section>
 
-  <section id="apps">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Apps &amp; tools</p>
-          <h2>Smaller builds</h2>
-        </div>
-        <p>Browser tools, automations, and internal helpers I've made for myself and clients.</p>
-      </div>
-
-      <div class="apps">
-        <div class="app">
-          <span class="num">01</span>
-          <div><h3>Sample App One</h3><p>A one-line summary of what it automates or simplifies.</p></div>
-          <a class="go" href="#" aria-label="Open Sample App One">Open</a>
-        </div>
-        <div class="app">
-          <span class="num">02</span>
-          <div><h3>Sample App Two</h3><p>Who uses it and what they stop doing manually.</p></div>
-          <a class="go" href="#" aria-label="Open Sample App Two">Open</a>
-        </div>
-        <div class="app">
-          <span class="num">03</span>
-          <div><h3>Sample App Three</h3><p>The tool or dataset it connects to, in plain language.</p></div>
-          <a class="go" href="#" aria-label="Open Sample App Three">Open</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="stack">
     <div class="wrap">
       <div class="section-head">
@@ -300,8 +253,8 @@
         <p>The AI models, frameworks, and services behind the work above.</p>
       </div>
       <div class="stack">
-        <span>ChatGPT</span><span>Claude</span><span>Cursor</span><span>Next.js</span>
-        <span>Python</span><span>Supabase</span><span>Airtable</span><span>Zapier</span><span>Stripe</span>
+        <span>Langdock</span><span>Claude</span><span>ChatGPT</span><span>Copilot</span><span>PowerApps</span>
+        <span>PowerAutomate</span><span>Microsoft</span><span>Loop</span>
       </div>
     </div>
   </section>
