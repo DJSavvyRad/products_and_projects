@@ -200,40 +200,40 @@
           <p class="eyebrow">Products</p>
           <h2>Things I've built</h2>
         </div>
-        <p>Filter by status to see what's live now and what's still in testing.</p>
+        <p>Filter by category to explore work, personal, and fun projects.</p>
       </div>
 
-      <div class="chips" role="group" aria-label="Filter products by status">
+      <div class="chips" role="group" aria-label="Filter products by category">
         <button class="chip" data-filter="all" aria-pressed="true">All</button>
-        <button class="chip" data-filter="live" aria-pressed="false">Live</button>
-        <button class="chip" data-filter="beta" aria-pressed="false">Beta</button>
-        <button class="chip" data-filter="wip" aria-pressed="false">In progress</button>
+        <button class="chip" data-filter="work" aria-pressed="false">Work</button>
+        <button class="chip" data-filter="personal" aria-pressed="false">Personal</button>
+        <button class="chip" data-filter="fun" aria-pressed="false">Fun</button>
       </div>
 
       <div class="grid" id="product-grid">
         <!-- Replace the sample content in each card with your own -->
-        <article class="card" data-status="live">
+        <article class="card" data-category="work" data-status="live">
           <div class="card-top"><h3>Sample Product One</h3><span class="status live">Live</span></div>
           <p>Describe what it does in one or two sentences, and who it's for.</p>
           <div class="tags"><span>ChatGPT API</span><span>Next.js</span><span>Stripe</span></div>
           <a class="card-link" href="#" aria-label="View Sample Product One">View project &rarr;</a>
         </article>
 
-        <article class="card" data-status="beta">
+        <article class="card" data-category="personal" data-status="beta">
           <div class="card-top"><h3>Sample Product Two</h3><span class="status beta">Beta</span></div>
           <p>Name the problem it solves and the result a user gets from it.</p>
           <div class="tags"><span>Claude</span><span>Python</span><span>Zapier</span></div>
           <a class="card-link" href="#" aria-label="View Sample Product Two">View project &rarr;</a>
         </article>
 
-        <article class="card" data-status="wip">
+        <article class="card" data-category="fun" data-status="wip">
           <div class="card-top"><h3>Sample Product Three</h3><span class="status wip">In progress</span></div>
           <p>A short note on what you're building next and when it's expected.</p>
           <div class="tags"><span>Cursor</span><span>Supabase</span></div>
           <a class="card-link" href="#" aria-label="View Sample Product Three">Follow progress &rarr;</a>
         </article>
 
-        <article class="card" data-status="live">
+        <article class="card" data-category="work" data-status="live">
           <div class="card-top"><h3>Sample Product Four</h3><span class="status live">Live</span></div>
           <p>Add one measurable result if you have one, such as hours saved or users reached.</p>
           <div class="tags"><span>OpenAI</span><span>Airtable</span></div>
@@ -283,10 +283,10 @@
   const cards = document.querySelectorAll("#product-grid .card");
   chips.forEach(chip => {
     chip.addEventListener("click", () => {
-      const f = chip.dataset.filter;
+      const filter = chip.dataset.filter;
       chips.forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
       cards.forEach(card => {
-        card.hidden = !(f === "all" || card.dataset.status === f);
+        card.hidden = !(filter === "all" || card.dataset.category === filter);
       });
     });
   });
