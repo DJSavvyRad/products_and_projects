@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WOJO Add/Collect Calculator — Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#002147; --blue:#0057A8; --sky:#dbeafe; --ink:#16212e; --muted:#5b6778;
+    --line:#dfe5ec; --paper:#f7f8fa; --white:#fff; --amber:#fef3c7; --green:#16a34a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;font-size:15.5px}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+  .mono{font-family:"JetBrains Mono",monospace;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase}
+  code{font-family:"JetBrains Mono",monospace;font-size:.84em;background:#e9eef5;padding:1px 6px;border-radius:4px}
+
+  header.hero{background:var(--navy);color:#fff;padding:48px 0 36px}
+  .hero .mono{color:#9fb6d3}
+  .hero h1{font-size:clamp(2rem,4.6vw,3.2rem);margin:12px 0 14px;max-width:20ch}
+  .hero p.lede{font-size:1.08rem;color:#cfdbea;max-width:62ch}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .tags span{border:1px solid #3b5a82;color:#cfdbea;padding:3px 12px;border-radius:99px;font-size:.82rem}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:#1d3d66;margin-top:30px;border:1px solid #1d3d66}
+  .stats div{background:var(--navy);padding:14px 18px}
+  .stats b{display:block;font-family:Fraunces,serif;font-size:1.8rem;font-weight:600}
+  .stats span{font-size:.82rem;color:#9fb6d3}
+
+  main{padding:36px 0 40px}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:18px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:22px 24px}
+  .kicker{color:var(--blue);margin-bottom:6px}
+  h2{font-size:1.45rem;margin-bottom:10px}
+  .card p{color:var(--muted);margin-bottom:8px}
+  .card ul{padding-left:18px;color:var(--muted)}
+  .card li{margin:4px 0}
+  .card li b,.card p b{color:var(--ink)}
+
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+  .flow span{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:5px 11px;font-size:.84rem}
+  .flow b{color:var(--blue)}
+
+  .steps{counter-reset:s;list-style:none;padding:0!important}
+  .steps li{counter-increment:s;position:relative;padding-left:38px;margin:10px 0}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:-4px;font-family:Fraunces,serif;font-size:1.6rem;color:var(--blue)}
+
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#eef2f7;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  td.bad{color:#b91c1c} td.good{color:#15803d;font-weight:600}
+
+  .quote{background:var(--amber);border:1px solid #f3dc8a;border-radius:10px;padding:16px 20px;margin-bottom:18px;color:#6b4e07;font-size:.95rem}
+  .quote b{color:#4a3504}
+
+  footer{background:var(--navy);color:#9fb6d3;padding:22px 0;font-size:.86rem}
+  @media print{body{font-size:12px}header.hero{padding:28px 0 22px}main{padding:20px 0}.card{break-inside:avoid}}
+  @media (max-width:600px){body{font-size:15px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="mono">Case study · Microsoft Power Platform</p>
+    <h1>One calculator for every add/collect, across three brands</h1>
+    <p class="lede">I replaced a set of spreadsheet calculators with a single Power Apps tool. Agents pick a brand and a scenario, enter the fares, and get the fee. Managers can change the fee rules themselves, without editing formulas.</p>
+    <div class="tags">
+      <span>Power Apps Canvas</span><span>Power Fx</span><span>SharePoint + Excel</span><span>GAT · Adventures · Ultimate Break</span>
+    </div>
+    <div class="stats">
+      <div><b>3</b><span>brands, each with its own rules</span></div>
+      <div><b>20</b><span>calculators in one app</span></div>
+      <div><b>34</b><span>fee settings, editable in-app</span></div>
+      <div><b>5</b><span>spreadsheet tabs replaced</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <div class="row">
+      <section class="card" aria-labelledby="problem">
+        <p class="mono kicker">The problem</p>
+        <h2 id="problem">Fees lived in spreadsheets</h2>
+        <p>When a fare changes after booking, agents have to work out the add/collect: the difference in cost plus the brand's markup and minimum fee. That logic sat in an Excel workbook with separate tabs for unticketed, ticketed, Flights Online, TSA name changes and Ultimate Break.</p>
+        <ul>
+          <li><b>Copies get passed around.</b> Every copy can drift from the others.</li>
+          <li><b>Rules were buried in formulas.</b> Changing a minimum fee or markup meant editing cells.</li>
+          <li><b>Three brands, three sets of rules.</b> GAT, Adventures and UB each price differently.</li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="goal">
+        <p class="mono kicker">What it had to do</p>
+        <h2 id="goal">One tool, one source of truth</h2>
+        <ul>
+          <li><b>Pick a brand, then a scenario.</b> Economy, upgrade, new ticket, exchange, Flights Online, TSA name changes.</li>
+          <li><b>Show the answer clearly.</b> Add/collect, flight package and a total.</li>
+          <li><b>Keep rules out of the formulas.</b> Minimums and markups are data that managers edit.</li>
+          <li><b>Work for everyone.</b> Anyone with access gets the same numbers.</li>
+          <li><b>Handle UB's $75 case.</b> A checkbox removes it from the total, live.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card" style="margin-bottom:18px" aria-labelledby="build">
+      <p class="mono kicker">How I built it</p>
+      <h2 id="build">Rules as data, logic in one place</h2>
+      <div class="flow" aria-label="Architecture">
+        <span>Excel fee table on SharePoint</span><b>→</b><span>Loaded into a collection on start</span><b>→</b><span>Calculate button looks up each rule</span><b>→</b><span>Result card</span>
+      </div>
+      <ol class="steps">
+        <li><b>Mapped the spreadsheet.</b> I turned each tab's formulas into named scenarios, then grouped them by brand: 7 for GAT, 7 for Adventures and 6 for Ultimate Break.</li>
+        <li><b>Moved every fee into a settings table.</b> Each rule has an ID such as <code>ub_econ_min</code> or <code>upgrade_pct</code>, a label and a value. The app loads the table once at startup, and a Fee Settings screen edits it.</li>
+        <li><b>Built one Calculate button.</b> A single <code>Switch</code> on the selected calculator runs the right formula. Field labels, titles and help text come from small metadata tables, so each scenario shows only the inputs it needs.</li>
+        <li><b>Made it feel like an app.</b> Brand colors and tags, a clear button, auto-recalculation when you move between calculators, and a warning when the number was carried over from earlier inputs.</li>
+      </ol>
+    </section>
+
+    <div class="row">
+      <section class="card" aria-labelledby="fixes">
+        <p class="mono kicker">Testing & fixes</p>
+        <h2 id="fixes">Found by testing real numbers</h2>
+        <table>
+          <thead><tr><th>Issue</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>UB Economy used <code>*pct</code> instead of <code>*(1+pct)</code></td><td><span class="bad">$8</span> → <span class="good">$108</span> on a $100 fare gap</td></tr>
+            <tr><td>Upgrade formulas hard-coded 8% and $200</td><td class="good">Now read from fee settings</td></tr>
+            <tr><td>Testers saw $0 where the author saw $20</td><td class="good">Excel connector needs Edit rights</td></tr>
+            <tr><td>Fee Settings sorted "12" before "2"</td><td class="good">Sort on numeric order values</td></tr>
+            <tr><td>Warning label flickered after nav clicks</td><td class="good">Flag typo fixed (<code>By</code> vs <code>by</code>)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" aria-labelledby="lessons">
+        <p class="mono kicker">Lessons</p>
+        <h2 id="lessons">What I'd tell the next builder</h2>
+        <ul>
+          <li><b>Test with a known answer.</b> A hand-worked example caught the UB bug in one try.</li>
+          <li><b>Hard-coded numbers hide.</b> Search for them whenever a rule becomes a setting.</li>
+          <li><b>Excel columns arrive as text.</b> Wrap them in <code>Value()</code> before comparing or sorting.</li>
+          <li><b>Variable names are case-sensitive in practice.</b> One lowercase letter broke a flag.</li>
+          <li><b>Test as a second user.</b> Permissions only fail for someone who isn't you.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="quote"><b>Still on the list:</b> padding the Fee Settings gallery so its third column shows all 12 rows, confirming the Adventures upgrade fix, and finishing UB calculator checks (it may still run GAT's formula if the calculator ID isn't <code>ub_</code> prefixed).</div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">WOJO Add/Collect Calculator · Case study · Built with Power Apps, Power Fx and SharePoint</div>
+</footer>
+
+</body>
+</html>
