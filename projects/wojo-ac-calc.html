@@ -40,7 +40,9 @@ ul,ol{max-width:72ch;padding-left:20px}li{margin:6px 0}
 .box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
 .box h3{margin-top:0}.box p{margin:0 0 6px;color:var(--muted);font-size:.95rem}
 .flow{font-family:"JetBrains Mono",monospace;font-size:.82rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:18px 0;overflow-x:auto;white-space:nowrap}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0;font-size:.93rem;display:block;overflow-x:auto}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:16px 0}
+
+table{width:100%;border-collapse:collapse;font-size:.93rem;margin:0}
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{background:var(--paper);font-weight:600}
 tr:last-child td{border-bottom:none}
@@ -128,7 +130,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:.88rem;border-top:1px so
 <ul><li>Every fee rule has its own ID, a label, a value and a brand.</li><li>The app loads the table once at start. A Fee Settings screen lets managers edit the values in a three-column layout.</li><li>Values are stored in one format and shown in a friendlier one, so managers see plain numbers.</li></ul>
 <h3>The formula pattern</h3>
 <p>Each branch reads its own rules from the table, compares the fares entered, and returns the add/collect. The logic stays in one button, and the numbers stay in the table.</p>
-<table><thead><tr><th>Piece</th><th>How it works</th></tr></thead><tbody><tr><td>Rule lookup</td><td>Every calculator looks up its values by ID, so nothing is typed into a formula.</td></tr><tr><td>Edge cases</td><td>Blank, equal or lower fares each have their own path, so the result is always sensible.</td></tr><tr><td>Brand differences</td><td>Each brand has its own set of branches and rules.</td></tr><tr><td>UB checkbox</td><td>Takes a fixed amount off the add/collect and updates the total instantly.</td></tr></tbody></table>
+<div class="tablewrap"><table><thead><tr><th>Piece</th><th>How it works</th></tr></thead><tbody><tr><td>Rule lookup</td><td>Every calculator looks up its values by ID, so nothing is typed into a formula.</td></tr><tr><td>Edge cases</td><td>Blank, equal or lower fares each have their own path, so the result is always sensible.</td></tr><tr><td>Brand differences</td><td>Each brand has its own set of branches and rules.</td></tr><tr><td>UB checkbox</td><td>Takes a fixed amount off the add/collect and updates the total instantly.</td></tr></tbody></table></div>
 <h3>App behavior</h3>
 <ul><li>Brand buttons clear everything. A Clear button resets the current calculator.</li><li>Clicking between calculators keeps your inputs and recalculates, with a notice that the number came from earlier inputs.</li></ul></div></section>
 
@@ -151,14 +153,14 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:.88rem;border-top:1px so
 
 <section id="broke"><div class="wrap"><p class="eyebrow">What broke</p><h2>Small fixes that taught me the most</h2>
 <div class="bug"><div class="box bad"><h3>Before</h3><strong>Too low</strong><p>UB Economy returned only a small piece of the right answer for a hand-worked test.</p></div><div class="box good"><h3>After</h3><strong>Correct</strong><p>The formula was applying the rule to the wrong part of the fare. A hand-worked example caught it.</p></div></div>
-<table><thead><tr><th>Problem</th><th>What happened and the fix</th></tr></thead><tbody>
+<div class="tablewrap"><table><thead><tr><th>Problem</th><th>What happened and the fix</th></tr></thead><tbody>
 <tr><td>Hard-coded fees</td><td>The upgrade formulas had values typed in directly. I added them as rows in the fee table and read them from there.</td></tr>
 <tr><td>Testers saw $0, I saw a fee</td><td>Their copy of the fee table loaded empty. The Excel connector needed Edit rights on the file, even for reading.</td></tr>
 <tr><td>Fee Settings in the wrong order</td><td>Excel numbers arrived as text, so "12" sorted before "2". I wrapped the columns in <code>Value()</code> and sorted numerically. A column named <code>SortOrder</code> also collided with the built-in enum, so I renamed it.</td></tr>
 <tr><td>Enter key didn't calculate</td><td>A text input doesn't write a line break on Enter in this setup, so the trick I tried never fired. I left the Calculate button as the trigger.</td></tr>
 <tr><td>Notice flickered, then vanished</td><td>A flag name was spelled <code>varTriggeredbyNav</code> in one place and <code>varTriggeredByNav</code> in another, so they were two variables.</td></tr>
 <tr><td>Blank inputs showed a fee</td><td>An empty field parses to 0 and a default fee still appeared. The nav now skips the recalculation when the first input is 0.</td></tr>
-</tbody></table></div></section>
+</tbody></table></div></div></section>
 
 <section id="lessons"><div class="wrap"><p class="eyebrow">Lessons learned</p><h2>What I'd tell the next builder</h2>
 <ol><li><strong>Test with a known answer.</strong> One hand-worked example found the UB bug right away.</li><li><strong>Hard-coded numbers hide.</strong> When a rule becomes a setting, search every branch for the old number.</li><li><strong>Excel columns arrive as text.</strong> Convert before you compare or sort.</li><li><strong>Test as someone else.</strong> Permission problems only show up for a second user.</li><li><strong>Name things carefully.</strong> Variable names are case-sensitive in practice, and a column called <code>SortOrder</code> can collide with the enum of the same name.</li></ol></div></section>
