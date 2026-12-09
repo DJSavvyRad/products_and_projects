@@ -84,6 +84,9 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:.88rem;border-top:1px so
 .result .big{font-family:"Fraunces",serif;font-size:2.4rem;font-weight:700;line-height:1}
 .result small{display:block;color:var(--muted);font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .demo .why{color:var(--muted);font-size:.9rem;max-width:34ch;margin:0}
+.chk{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:.92rem}.chk[hidden]{display:none}
+.clr{font:inherit;font-size:.9rem;padding:8px 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;align-self:center}.clr:hover{background:var(--ink);color:var(--paper)}
+.demo .why{margin-top:14px;max-width:none}
 .fine{font-size:.85rem;color:var(--muted)}
 .bug{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
 .bug .box strong{font-family:"Fraunces",serif;font-size:2rem;display:block;line-height:1.1}
@@ -102,16 +105,16 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:.88rem;border-top:1px so
 <div class="wrap hero">
   <p class="eyebrow">Case study · Microsoft Power Platform</p>
   <h1>Turning a workbook of fee formulas into one calculator for three brands</h1>
-  <p class="lede">When a fare changes after booking, agents have to work out the add/collect: the cost difference, the brand's markup and its minimum fee. That math lived in spreadsheet tabs. I built a single Power App where agents pick a brand and a scenario, and managers change the fee rules without touching a formula.</p>
+  <p class="lede">When a fare changes after booking, agents have to work out the add/collect: the brand's fee rules applied to the change in cost. That math lived in spreadsheet tabs. I built a single Power App where agents pick a brand and a scenario, and managers update the fee rules without touching a formula.</p>
   <div class="tags"><span>Power Apps Canvas</span><span>Power Fx</span><span>SharePoint + Excel</span><span>GAT · Adventures · Ultimate Break</span></div>
   <div class="stats"><div class="stat"><strong>3</strong><span>brands, each with its own rules</span></div><div class="stat"><strong>20</strong><span>calculators in one app</span></div><div class="stat"><strong>34</strong><span>fee settings editable in-app</span></div><div class="stat"><strong>5</strong><span>spreadsheet tabs replaced</span></div></div>
 </div>
 
 <section id="problem"><div class="wrap"><p class="eyebrow">The problem</p><h2>The fee rules lived in formulas, not in a tool.</h2>
-<p>Agents handle fare changes across three EF brands. Each brand prices them differently, and the old workbook had separate tabs for unticketed, ticketed, Flights Online, TSA name changes and Ultimate Break. It worked, but it was hard to keep right.</p>
-<div class="tiers"><div class="tier ct"><strong>Copies drift</strong><p>The workbook was passed around. Every copy could quietly disagree with the others.</p></div><div class="tier ot"><strong>Rules were buried</strong><p>Changing a minimum fee or a markup meant editing cells in formulas.</p></div><div class="tier st"><strong>Brands differ</strong><p>GAT, Adventures and UB each have their own minimums, markups and edge cases.</p></div></div>
+<p>Agents handle fare changes across three EF brands. Each brand handles them differently, and the old workbook had separate tabs for unticketed, ticketed, Flights Online, TSA name changes and Ultimate Break. It worked, but it was hard to keep right.</p>
+<div class="tiers"><div class="tier ct"><strong>Copies drift</strong><p>The workbook was passed around. Every copy could quietly disagree with the others.</p></div><div class="tier ot"><strong>Rules were buried</strong><p>Changing a fee rule meant editing cells inside formulas.</p></div><div class="tier st"><strong>Brands differ</strong><p>GAT, Adventures and UB each have their own rules and edge cases.</p></div></div>
 <h3>What it needed to do</h3>
-<ul><li>Pick a brand, then a scenario: economy, upgrade, new ticket, exchange, Flights Online or TSA name change.</li><li>Show the add/collect, the flight package and a total.</li><li>Keep minimums and markups as data that managers edit, not formulas.</li><li>Give everyone the same numbers.</li><li>Handle the UB case where $75 is already applied and comes off the total.</li></ul></div></section>
+<ul><li>Pick a brand, then a scenario: economy, upgrade, new ticket, exchange, Flights Online or TSA name change.</li><li>Show the add/collect, the flight package and a total.</li><li>Keep the fee rules as data that managers edit, not formulas.</li><li>Give everyone the same numbers.</li><li>Handle a UB case where a fixed amount is already applied and comes off the total.</li></ul></div></section>
 
 <section id="choice"><div class="wrap"><p class="eyebrow">Choosing the approach</p><h2>Keep the logic, move the rules out</h2>
 <p>The formulas were sound. The trouble was where they sat. I looked at three ways to fix that.</p>
@@ -122,76 +125,97 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:.88rem;border-top:1px so
 <h3>Mapping the spreadsheet</h3>
 <ul><li>I turned each tab's formulas into named scenarios and grouped them by brand: 7 for GAT, 7 for Adventures and 6 for Ultimate Break.</li><li>Field labels, titles and help text come from small metadata collections, so each scenario shows only the inputs it needs.</li></ul>
 <h3>Rules as data</h3>
-<ul><li>Every fee has an ID such as <code>ub_econ_min</code> or <code>upgrade_pct</code>, a label, a value and a brand.</li><li>The app loads the table once at start. A Fee Settings screen lets managers edit the values in a three-column layout.</li><li>Percentages are shown as whole numbers (8) and stored as decimals (0.08).</li></ul>
+<ul><li>Every fee rule has its own ID, a label, a value and a brand.</li><li>The app loads the table once at start. A Fee Settings screen lets managers edit the values in a three-column layout.</li><li>Values are stored in one format and shown in a friendlier one, so managers see plain numbers.</li></ul>
 <h3>The formula pattern</h3>
-<p>Each branch reads its minimum and markup from the table, works out the difference between the new fare and the lower of the current fare or the budget, then applies the markup and the minimum.</p>
-<table><thead><tr><th>Piece</th><th>How it works</th></tr></thead><tbody><tr><td>Markup</td><td>Difference × (1 + markup %)</td></tr><tr><td>Minimum fee</td><td>If the markup is under the minimum, the minimum is added. The result is never below it.</td></tr><tr><td>Zero current fare</td><td>Falls back to the new fare minus the budget.</td></tr><tr><td>UB $75 checkbox</td><td>Subtracts $75 from the add/collect and updates the total instantly.</td></tr></tbody></table>
+<p>Each branch reads its own rules from the table, compares the fares entered, and returns the add/collect. The logic stays in one button, and the numbers stay in the table.</p>
+<table><thead><tr><th>Piece</th><th>How it works</th></tr></thead><tbody><tr><td>Rule lookup</td><td>Every calculator looks up its values by ID, so nothing is typed into a formula.</td></tr><tr><td>Edge cases</td><td>Blank, equal or lower fares each have their own path, so the result is always sensible.</td></tr><tr><td>Brand differences</td><td>Each brand has its own set of branches and rules.</td></tr><tr><td>UB checkbox</td><td>Takes a fixed amount off the add/collect and updates the total instantly.</td></tr></tbody></table>
 <h3>App behavior</h3>
 <ul><li>Brand buttons clear everything. A Clear button resets the current calculator.</li><li>Clicking between calculators keeps your inputs and recalculates, with a notice that the number came from earlier inputs.</li></ul></div></section>
 
-<section id="try"><div class="wrap"><p class="eyebrow">Try it</p><h2>Click through an example calculation</h2>
-<p>This is the Economy add/collect for two brands, using the same rule shape as the app. Pick a brand and change the numbers.</p>
+<section id="try"><div class="wrap"><p class="eyebrow">Try it</p><h2>Try a sample calculation</h2>
+<p>Pick a brand and a scenario, then type in some fares. The result updates as you type, and the Clear button resets everything, like in the app. The math here is a simplified sample so you can see the flow. It is not the real fee logic.</p>
 <div class="demo">
   <div class="seg" id="seg" role="group" aria-label="Brand"></div>
-  <div class="fields">
-    <label>Flight budget<input id="b" type="number" min="0" value="800"></label>
-    <label>Current flight cost (0 if none)<input id="c" type="number" min="0" value="0"></label>
-    <label>New flight cost<input id="n" type="number" min="0" value="900"></label>
+  <div class="seg" id="seg2" role="group" aria-label="Calculator"></div>
+  <div class="fields" id="fields"></div>
+  <label id="ubWrap" class="chk" hidden><input type="checkbox" id="ubChk"> Fixed amount applied</label>
+  <div class="result">
+    <div><small>Add / collect</small><div class="big" id="out">$0.00</div></div>
+    <div><small>Total with package</small><div class="big" id="tot">$0.00</div></div>
+    <button type="button" id="clr" class="clr">Clear</button>
   </div>
-  <div class="result"><div><small>Add / collect</small><div class="big" id="out">$0.00</div></div><p class="why" id="why"></p></div>
+  <p class="why" id="why"></p>
 </div>
-<p class="fine">Example only. Minimums and markups are illustrative, and the real values are managed in the Fee Settings table.</p>
+<p class="fine">Sample only. The figures here are not real fee rules.</p>
 </div></section>
 
 <section id="broke"><div class="wrap"><p class="eyebrow">What broke</p><h2>Small fixes that taught me the most</h2>
-<div class="bug"><div class="box bad"><h3>Before</h3><strong>$8</strong><p>UB Economy on a $100 fare gap. The formula used the markup alone.</p></div><div class="box good"><h3>After</h3><strong>$108</strong><p>Using (1 + markup) on the difference. A hand-worked example caught it.</p></div></div>
+<div class="bug"><div class="box bad"><h3>Before</h3><strong>Too low</strong><p>UB Economy returned only a small piece of the right answer for a hand-worked test.</p></div><div class="box good"><h3>After</h3><strong>Correct</strong><p>The formula was applying the rule to the wrong part of the fare. A hand-worked example caught it.</p></div></div>
 <table><thead><tr><th>Problem</th><th>What happened and the fix</th></tr></thead><tbody>
-<tr><td>Hard-coded fees</td><td>The upgrade formulas had 8% and $200 typed in. I added <code>upgrade_pct</code> and <code>ub_upgrade_pct</code> rows and read both values from the table.</td></tr>
-<tr><td>Testers saw $0, I saw $20</td><td>Their copy of the fee table loaded empty. The Excel connector needed Edit rights on the file, even for reading.</td></tr>
+<tr><td>Hard-coded fees</td><td>The upgrade formulas had values typed in directly. I added them as rows in the fee table and read them from there.</td></tr>
+<tr><td>Testers saw $0, I saw a fee</td><td>Their copy of the fee table loaded empty. The Excel connector needed Edit rights on the file, even for reading.</td></tr>
 <tr><td>Fee Settings in the wrong order</td><td>Excel numbers arrived as text, so "12" sorted before "2". I wrapped the columns in <code>Value()</code> and sorted numerically. A column named <code>SortOrder</code> also collided with the built-in enum, so I renamed it.</td></tr>
 <tr><td>Enter key didn't calculate</td><td>A text input doesn't write a line break on Enter in this setup, so the trick I tried never fired. I left the Calculate button as the trigger.</td></tr>
 <tr><td>Notice flickered, then vanished</td><td>A flag name was spelled <code>varTriggeredbyNav</code> in one place and <code>varTriggeredByNav</code> in another, so they were two variables.</td></tr>
-<tr><td>Blank inputs showed a fee</td><td>An empty field parses to 0 and the minimum fee still applied. The nav now skips the recalculation when the first input is 0.</td></tr>
+<tr><td>Blank inputs showed a fee</td><td>An empty field parses to 0 and a default fee still appeared. The nav now skips the recalculation when the first input is 0.</td></tr>
 </tbody></table></div></section>
 
 <section id="lessons"><div class="wrap"><p class="eyebrow">Lessons learned</p><h2>What I'd tell the next builder</h2>
 <ol><li><strong>Test with a known answer.</strong> One hand-worked example found the UB bug right away.</li><li><strong>Hard-coded numbers hide.</strong> When a rule becomes a setting, search every branch for the old number.</li><li><strong>Excel columns arrive as text.</strong> Convert before you compare or sort.</li><li><strong>Test as someone else.</strong> Permission problems only show up for a second user.</li><li><strong>Name things carefully.</strong> Variable names are case-sensitive in practice, and a column called <code>SortOrder</code> can collide with the enum of the same name.</li></ol></div></section>
 
 <section id="status"><div class="wrap"><p class="eyebrow">Status</p><h2>Where it stands</h2>
-<div class="cols"><div class="box"><h3>Working</h3><p>All three brands and their calculators<br>Fee settings loaded from SharePoint<br>UB $75 checkbox<br>Clear button and auto-recalculate on calculator switch</p></div><div class="box"><h3>In progress</h3><p>Fee Settings gallery so the third column shows all 12 rows<br>Confirming the Adventures upgrade fix</p></div><div class="box"><h3>Next</h3><p>Confirm each UB calculator runs its own rules end to end<br>Add a quick check on non-numeric input<br>Write onboarding notes: new users need Edit access to the fee file</p></div></div></div></section>
+<div class="cols"><div class="box"><h3>Working</h3><p>All three brands and their calculators<br>Fee settings loaded from SharePoint<br>UB checkbox<br>Clear button and auto-recalculate on calculator switch</p></div><div class="box"><h3>In progress</h3><p>Fee Settings gallery so the third column shows all 12 rows<br>Confirming the Adventures upgrade fix</p></div><div class="box"><h3>Next</h3><p>Confirm each UB calculator runs its own rules end to end<br>Add a quick check on non-numeric input<br>Write onboarding notes: new users need Edit access to the fee file</p></div></div></div></section>
 </main>
 <footer><div class="wrap">Case study · Built with Power Apps, Power Fx and SharePoint</div></footer>
 <script>
 (function(){
-  var BR={GAT:{n:"Go Ahead Tours",min:20,pct:.08},UB:{n:"Ultimate Break",min:0,pct:.08},ADV:{n:"Adventures",min:0,pct:.08}};
-  var cur="GAT",$=function(i){return document.getElementById(i)};
+  var $=function(i){return document.getElementById(i)};
+  var BR={GAT:"Go Ahead Tours",ADV:"Adventures",UB:"Ultimate Break"};
+  var CALC={
+    econ:{n:"Economy",f:["Starting fare","Current fare (0 if none)","New fare","Flight package"],t:"fare"},
+    upgrade:{n:"Upgrade",f:["Starting fare","Current fare (0 if none)","New fare","Flight package"],t:"fare"},
+    newticket:{n:"New ticket",f:["Starting fare","Current fare (0 if none)","New fare","Cancellation cost (if any)","Flight package"],t:"fare",c:3},
+    exchange:{n:"Exchange",f:["Exchange cost","Flight package"],t:"ex"},
+    online:{n:"Flights Online",f:["Starting fare","New fare","Flight package"],t:"on",no:"UB"}
+  };
+  var brand="GAT",calc="econ",vals={};
   function money(v){return "$"+v.toFixed(2)}
-  function fee(B,C,N,min,pct,ub){
-    if(ub){
-      var base=C>0&&C<=B?C:B;
-      if(C>0&&C<=B&&N<C)return Math.max(min,0);
-      if(N<=base)return Math.max(min,0);
-      return Math.max(min,(N-base)*(1+pct));
-    }
-    var b=(C>0&&C<=B)?C:B;
-    if(C>0&&C<=B&&N<C)return min;
-    if(N<=b)return min;
-    var d=N-b;
-    return Math.max(min,d*pct<min?d+min:d*(1+pct));
+  function num(x){var v=parseFloat(x);return isNaN(v)||v<0?0:v}
+  function compute(){
+    var c=CALC[calc],v=c.f.map(function(_,i){return num((vals[calc]||{})[i])}),add=0,pkg=0;
+    if(c.t==="fare"){
+      var start=v[0],cur=v[1],nw=v[2],base=(cur>0&&cur<=start)?cur:start;
+      add=Math.max(0,nw-base)+(c.c?v[c.c]:0);pkg=v[v.length-1];
+    }else if(c.t==="on"){add=Math.max(0,v[1]-v[0]);pkg=v[2];}
+    else{add=v[0];pkg=v[1];}
+    if(brand==="UB"&&$("ubChk").checked)add=Math.max(0,add-25);
+    $("out").textContent=money(add);$("tot").textContent=money(add+pkg);
+    $("why").textContent=add===0&&!v.some(Boolean)?"Enter some fares to see a result.":"Sample result for "+BR[brand]+" · "+c.n+".";
   }
   function render(){
-    var r=BR[cur],B=+$("b").value||0,C=+$("c").value||0,N=+$("n").value||0;
-    var v=fee(B,C,N,r.min,r.pct,cur==="UB");
-    $("out").textContent=money(v);
-    var base=(C>0&&C<=B)?C:B;
-    $("why").textContent=N>base?("("+N+" − "+base+") × "+(1+r.pct).toFixed(2)+(r.min?", minimum "+money(r.min):", no minimum")):"New fare isn't above the baseline, so only the minimum applies.";
-    document.querySelectorAll("#seg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.k===cur))});
+    document.querySelectorAll("#seg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.k===brand))});
+    var s2=$("seg2");s2.innerHTML="";
+    Object.keys(CALC).forEach(function(k){
+      var c=CALC[k];if(c.no===brand){if(calc===k)calc="econ";return;}
+      var b=document.createElement("button");b.type="button";b.textContent=c.n;b.setAttribute("aria-pressed",String(k===calc));
+      b.addEventListener("click",function(){calc=k;render()});s2.appendChild(b);
+    });
+    var c=CALC[calc],f=$("fields");f.innerHTML="";vals[calc]=vals[calc]||{};
+    c.f.forEach(function(t,i){
+      var l=document.createElement("label");l.textContent=t;
+      var inp=document.createElement("input");inp.type="number";inp.min="0";inp.placeholder="0";inp.value=vals[calc][i]||"";
+      inp.addEventListener("input",function(){vals[calc][i]=inp.value;compute()});
+      l.appendChild(inp);f.appendChild(l);
+    });
+    $("ubWrap").hidden=brand!=="UB";
+    compute();
   }
   Object.keys(BR).forEach(function(k){
-    var b=document.createElement("button");b.type="button";b.dataset.k=k;b.textContent=BR[k].n;
-    b.addEventListener("click",function(){cur=k;render()});$("seg").appendChild(b);
+    var b=document.createElement("button");b.type="button";b.dataset.k=k;b.textContent=BR[k];
+    b.addEventListener("click",function(){brand=k;vals={};$("ubChk").checked=false;render()});$("seg").appendChild(b);
   });
-  ["b","c","n"].forEach(function(i){$(i).addEventListener("input",render)});
+  $("ubChk").addEventListener("change",compute);
+  $("clr").addEventListener("click",function(){vals={};$("ubChk").checked=false;render()});
   render();
 })();
 </script>
